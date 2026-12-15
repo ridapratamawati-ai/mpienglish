@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MPI - Love Your Environment (Analytical Exposition)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0a2b27;font-family:system-ui,-apple-system,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#eef5f2;color:#11262a;transform-origin:center center;display:flex;flex-direction:column;overflow:hidden;font-size:20px;line-height:1.4}
+header{height:68px;background:#0f5c4d;color:#fff;display:flex;align-items:center;gap:22px;padding:0 28px;flex:none}
+header h1{font-size:24px;flex:1}
+.pg{width:270px;font-size:16px}.bar{height:12px;background:#ffffff40;border-radius:8px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:#ffd36b;transition:width .4s}
+main{flex:1;padding:18px 36px;overflow:hidden;position:relative}
+footer{height:64px;background:#fff;border-top:2px solid #c6dcd5;display:flex;align-items:center;gap:20px;padding:0 28px;flex:none}
+footer p{flex:1;font-size:16px;color:#2f4b4a;text-align:center}
+.hide{display:none!important}
+.btn{min-height:44px;padding:8px 22px;border:0;border-radius:10px;background:#0f5c4d;color:#fff;font:inherit;font-weight:600;font-size:18px;cursor:pointer}
+.btn.g{background:#dcebe5;color:#0b3f36}.btn.s{min-height:38px;padding:4px 14px;font-size:16px}.btn:disabled{opacity:.4;cursor:default}
+.box{background:#fff;border:2px solid #c6dcd5;border-radius:14px;padding:14px 20px}
+.fx{display:flex;gap:18px}.fx>*{min-width:0}
+h2{font-size:28px;margin-bottom:8px;color:#0b3f36}
+p.t{margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;padding:8px 16px;margin:5px 0;border:2px solid #9dc0b5;border-radius:10px;background:#fff;font:inherit;font-size:18px;cursor:pointer;min-height:44px;color:#11262a}
+.opts.r{display:flex;gap:10px}.opts.r .opt{text-align:center;margin:5px 0}
+.opt.sel.ok{border-color:#1b7f5a;background:#e1f5ea}.opt.sel.no{border-color:#b83227;background:#fdeceb}
+.opt:disabled{cursor:default}
+.fb{margin:4px 0 8px;padding:6px 12px;border-radius:8px;font-size:17px}
+.fb.ok{background:#e1f5ea;border-left:6px solid #1b7f5a}.fb.no{background:#fdeceb;border-left:6px solid #b83227}
+.q{margin-bottom:6px}.q>p{font-weight:600;font-size:18px}
+.flow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.flow span{flex:1;text-align:center;padding:8px;border-radius:10px;background:#ffe9a8;font-weight:600;font-size:17px}
+.flow b{color:#0f5c4d}
+.blk{padding:10px 14px;border-radius:10px;margin-bottom:8px;color:#fff;font-size:17px}
+.ban{background:#ffe9a8;border-radius:10px;padding:6px 14px;margin-bottom:8px;display:flex;align-items:center;gap:14px;font-size:17px}
+.mc{cursor:pointer;text-align:left;border:3px solid #c6dcd5;font:inherit;background:#fff;border-radius:16px;padding:18px 22px;flex:1;color:#11262a}
+.mc h3{font-size:24px;margin-bottom:6px;color:#0b3f36}.mc small{display:inline-block;margin-top:10px;font-size:16px;font-weight:700;padding:3px 12px;border-radius:20px;background:#e8eeec}
+.mc.d{border-color:#1b7f5a}.mc.d small{background:#1b7f5a;color:#fff}
+.sw{flex:1;border:2px solid #9dc0b5;background:#fff;border-radius:10px;padding:8px;font:inherit;font-size:17px;cursor:pointer;min-height:44px;color:#11262a}
+.sw.y{background:#1b7f5a;color:#fff;border-color:#1b7f5a}.sw.n{background:#b36b00;color:#fff;border-color:#b36b00}
+.para{display:block;width:100%;text-align:left;font:inherit;font-size:18px;background:#fff;border:2px dashed #7aa99b;border-radius:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;color:#11262a}
+.para.on{border:2px solid #0f5c4d;background:#eaf6f1}
+.ann{margin-top:6px;font-size:16px;color:#0b3f36;font-weight:600}
+#cover{height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 90px;background:linear-gradient(135deg,#0f5c4d 0%,#0b3f36 100%);color:#fff;position:relative}
+#cover .lf{position:absolute;right:90px;top:120px;width:300px;height:300px;background:#7bd3a0;border-radius:0 160px 0 160px;transform:rotate(-12deg);opacity:.9}
+#cover .lf:after{content:"";position:absolute;left:50%;top:14%;width:6px;height:72%;background:#0b3f36;border-radius:4px;transform:rotate(30deg)}
+#cover h1{font-size:68px;line-height:1.05;margin-bottom:10px}
+#cover h2{color:#ffd36b;font-size:30px;margin-bottom:26px}
+#cover p{font-size:22px;margin-bottom:4px}
+#cover .btn{margin-top:28px;align-self:flex-start;background:#ffd36b;color:#0b3f36;font-size:22px;padding:12px 34px}
+textarea{width:100%;height:96px;border:2px solid #9dc0b5;border-radius:10px;padding:8px;font:inherit;font-size:17px;resize:none}
+</style>
+</head>
+<body>
+<div id="stage">
+<header id="hd"><h1 id="ht"></h1><div class="pg"><span id="pp"></span><div class="bar"><i id="pb"></i></div></div><button class="btn g" data-a="menu">Menu Utama</button></header>
+<main id="mn"></main>
+<footer id="ft"><button class="btn g" data-a="prev" id="bp">Kembali</button><p id="gd"></p><button class="btn" data-a="next" id="bn">Lanjut</button></footer>
+</div>
+<script>
+var SL=['cover','menu','tp','s1','s2','s3','s4','s5','l1','l2','l3','rf'];
+var T={cover:'Sampul',menu:'Menu Pembelajaran',tp:'Tujuan Pembelajaran',s1:'Submateri 1: Definition',s2:'Submateri 2: Purpose',s3:'Submateri 3: Generic Structure',s4:'Submateri 4: Language Features',s5:'Submateri 5: Example',l1:'Latihan Soal 1 dari 3',l2:'Latihan Soal 2 dari 3',l3:'Latihan Soal 3 dari 3',rf:'Refleksi Pembelajaran'};
+var SUBS=['s1','s2','s3','s4','s5'],LAT=['l1','l2','l3'];
+var G={cover:'Tekan "Mulai Pembelajaran" untuk masuk ke menu.',menu:'Pilih salah satu kartu untuk mulai atau lanjutkan belajar.',tp:'Baca tujuan dan peta alur, lalu lanjut ke materi.',s1:'Jawab semua pernyataan dengan benar untuk membuka tombol Lanjut.',s2:'Pilih jawaban yang tepat. Jika belum tepat, baca penjelasannya lalu coba lagi.',s3:'Gunakan tombol Naik/Turun untuk menyusun, lalu tekan Periksa Urutan.',s4:'Pilih jenis fitur bahasa untuk setiap kata bergaris bawah.',s5:'Ketuk setiap paragraf untuk melihat bagiannya. Semua paragraf harus dibuka.',l1:'Baca kasus, pilih jawaban terbaik, lalu baca alasannya.',l2:'Baca kasus, pilih jawaban terbaik, lalu baca alasannya.',l3:'Baca kasus, pilih jawaban terbaik, lalu baca alasannya.',rf:'Nilai pemahamanmu, tulis catatan, lalu simpan refleksi.'};
+var Q={
+s1:{ref:'s1',qs:[
+{t:'1. Analytical exposition adalah teks yang menceritakan pengalaman masa lalu secara berurutan.',o:['Benar','Salah'],a:1,e:['Itu ciri teks recount atau narrative. Analytical exposition tidak bercerita, tetapi berargumen.','Tepat. Menceritakan pengalaman berurutan adalah ciri recount atau narrative, bukan analytical exposition.']},
+{t:'2. Penulis analytical exposition menyampaikan pendapat untuk meyakinkan pembaca.',o:['Benar','Salah'],a:0,e:['Tepat. Penulis mengangkat isu, menyatakan posisinya, lalu meyakinkan pembaca dengan argumen.','Kurang tepat. Meyakinkan pembaca dengan argumen justru inti dari teks ini.']},
+{t:'3. Pendapat penulis cukup ditulis tanpa alasan atau bukti.',o:['Benar','Salah'],a:1,e:['Belum tepat. Pendapat tanpa alasan tidak meyakinkan. Setiap pendapat perlu alasan dan bukti.','Tepat. Pendapat harus didukung alasan, fakta, atau contoh agar meyakinkan.']}]},
+s2:{ref:'s2',qs:[{t:'Kamu menulis: "Plastic waste in our city is a serious problem because it blocks drains and causes floods." Apa tujuan komunikatif teks ini?',o:['Menghibur pembaca dengan cerita lucu','Meyakinkan pembaca bahwa sampah plastik adalah masalah penting, disertai alasan','Menggambarkan bentuk dan warna sungai','Memberi langkah-langkah mendaur ulang plastik'],a:1,e:['Teks ini tidak bercerita lucu. Ia menyatakan pendapat dan alasan.','Tepat. Tujuan analytical exposition adalah meyakinkan pembaca bahwa suatu isu penting, dengan alasan yang masuk akal.','Itu tujuan teks deskriptif. Kalimat ini mengandung pendapat ("serious problem") dan alasan ("because ...").','Memberi langkah-langkah adalah ciri teks prosedur. Teks ini sedang berargumen.']}]},
+s4:{ref:'s4',qs:[
+{t:'We <u>should</u> plant more trees at school.',o:['Modality','Connective','Thinking verb','Simple present'],a:0,e:['Tepat. "Should" adalah modal verb yang menyatakan saran atau keharusan.','Connective menghubungkan ide, misalnya however atau firstly. "Should" bukan penghubung.','Thinking verb menyatakan pikiran penulis, misalnya believe atau think.','"Should" adalah modal verb, bukan verba bentuk simple present biasa.']},
+{t:'<u>However</u>, many people still litter.',o:['Modality','Connective','Thinking verb','Simple present'],a:1,e:['Modality adalah kata seperti must atau should.','Tepat. "However" menghubungkan ide dengan arti pertentangan.','"However" bukan kata kerja pikiran.','"However" bukan verba, ia kata penghubung.']},
+{t:'I <u>believe</u> that clean rivers save lives.',o:['Modality','Connective','Thinking verb','Simple present'],a:2,e:['"Believe" bukan modal verb.','"Believe" tidak menghubungkan ide.','Tepat. "Believe" menyatakan pendapat atau pikiran penulis.','"Believe" memang bentuk present, tetapi fungsi utamanya di sini adalah thinking verb yang menandai opini.']},
+{t:'Plastic <u>pollutes</u> the sea.',o:['Modality','Connective','Thinking verb','Simple present'],a:3,e:['Tidak ada modal verb pada "pollutes".','"Pollutes" bukan kata penghubung.','"Pollutes" tidak menyatakan pikiran penulis, melainkan fakta.','Tepat. Simple present dipakai untuk fakta umum, dan ditandai verba dengan akhiran -s.']}]},
+l1:{ref:'s3',qs:[{t:'Kasus: Saat musim hujan, banyak kota terendam banjir karena saluran air tersumbat sampah. Dina ingin menulis analytical exposition. Kalimat mana yang paling tepat sebagai thesis?',o:['Last week I visited a river with my family.','Littering must be stopped because it causes floods and harms our health.','Please throw your trash into the bin!','The river is long, wide, and brown.'],a:1,e:['Ini kalimat cerita pengalaman (recount), tidak memuat posisi penulis.','Tepat. Kalimat ini menyatakan posisi penulis dan memberi pratinjau alasan (banjir dan kesehatan).','Ini kalimat perintah. Thesis harus berupa pernyataan posisi, bukan perintah.','Ini kalimat deskripsi dan tidak memuat pendapat.']}]},
+l2:{ref:'s4',qs:[{t:'Kasus: Dina menulis paragraf argumen tentang banjir dan sampah. Kalimat argumen mana yang paling kuat?',o:['Trash is bad.','Firstly, piles of trash block drains, so rainwater cannot flow and floods happen in many cities.','I like clean rooms.','Everybody knows it.'],a:1,e:['Terlalu umum. Tidak ada alasan atau bukti.','Tepat. Ada connective ("Firstly", "so"), alasan sebab-akibat, dan bukti yang dapat diperiksa.','Ini preferensi pribadi, bukan argumen tentang isu.','Klaim tanpa alasan atau bukti tidak meyakinkan.']}]},
+l3:{ref:'s5',qs:[{t:'Kasus: Dina menutup teksnya. Kalimat mana yang paling tepat sebagai reiteration?',o:['Once upon a time, the river was clean.','In conclusion, we must reduce waste and protect nature before the damage gets worse.','Firstly, trash makes drains blocked.','Thank you for your attention!'],a:1,e:['Ini pembuka cerita. Reiteration menegaskan ulang posisi penulis.','Tepat. Kalimat ini memakai connective penutup dan menegaskan kembali posisi penulis.','Ini argumen pertama (arguments), bukan penutup.','Ini ucapan penutup presentasi. Reiteration harus menegaskan kembali pendapat penulis.']}]}
+};
+var S={i:0,done:{},ans:{},ok:{},weak:{},ord:[2,0,1],ordRes:null,seen:{},rate:{},note:'',ret:null,saved:false};
+var OI=['In my opinion, loving our environment is a must because it decides the quality of our future life.','Firstly, a clean environment keeps us healthy. For example, clean air reduces breathing problems.','In conclusion, we should protect our environment, starting from small actions today.'];
+var ON=['Thesis','Arguments','Reiteration'],OR=['memuat posisi penulis di awal.','berisi alasan dan bukti (firstly, for example).','menegaskan kembali posisi di akhir (in conclusion).'];
+var $=function(s){return document.querySelector(s)};
+function qz(key,row){var d=Q[key];return d.qs.map(function(q,qi){var id=key+qi,c=S.ans[id],lk=S.ok[id];
+var b=q.o.map(function(o,oi){return '<button class="opt'+(c===oi?' sel '+(oi==q.a?'ok':'no'):'')+'" data-a="pick" data-k="'+key+'" data-q="'+qi+'" data-o="'+oi+'"'+(lk?' disabled':'')+'>'+o+'</button>'}).join('');
+var f=c==null?'':'<div class="fb '+(c==q.a?'ok':'no')+'">'+(c==q.a?'✔ Tepat! ':'✘ Belum tepat. ')+q.e[c]+(c!=q.a?' <button class="btn s g" data-a="go" data-to="'+d.ref+'">Tinjau ulang: '+T[d.ref]+'</button>':'')+'</div>';
+return '<div class="q"><p>'+q.t+'</p><div class="opts'+(row?' r':'')+'">'+b+'</div>'+f+'</div>'}).join('')}
+var V={
+cover:function(){return '<div id="cover"><div class="lf"></div><h2>Analytical Exposition</h2><h1>Love Your<br>Environment</h1><p>Mata Pelajaran: Bahasa Inggris</p><p>Fase F / Kelas XI</p><p>Pengembang: Rida Pratamawati</p><button class="btn" data-a="menu">Mulai Pembelajaran</button></div>'},
+menu:function(){var m=SUBS.filter(function(k){return S.done[k]}).length,l=LAT.filter(function(k){return S.done[k]}).length;
+function c(t,d,st,ok,to){return '<button class="mc'+(ok?' d':'')+'" data-a="card" data-to="'+to+'"><h3>'+t+'</h3><p>'+d+'</p><small>'+st+'</small></button>'}
+return '<h2>Pilih bagian pembelajaran</h2><p class="t">Kamu bisa belajar berurutan atau kembali ke bagian mana pun.</p><div class="fx" style="height:430px">'+
+c('Tujuan Pembelajaran','Capaian belajar dan peta alur materi.',S.done.tp?'Selesai':'Belum dibuka',S.done.tp,'tp')+
+c('Materi Lengkap','5 submateri bertahap dengan interaksi langsung.',m+' dari 5 submateri selesai',m==5,'m')+
+c('Latihan Soal','3 studi kasus untuk menerapkan konsep.',l+' dari 3 soal benar',l==3,'l')+
+c('Refleksi Pembelajaran','Nilai pemahaman dan lihat rekomendasi ulang.',S.done.rf?'Selesai':'Belum diisi',S.done.rf,'rf')+'</div>'},
+tp:function(){var st=['Definition','Purpose','Generic Structure','Language Features','Example','Latihan Soal','Refleksi'];
+return '<div class="fx"><div class="box" style="flex:1.1;height:540px"><h2>Tujuan Pembelajaran</h2><p class="t">Setelah belajar, kamu dapat <b>menyampaikan argumen secara runtut sesuai dengan kejadian sekarang</b>, misalnya tentang sampah plastik, banjir, atau polusi udara.</p><p class="t">Kamu akan mampu:</p><ul style="margin-left:24px"><li>menjelaskan definisi dan tujuan analytical exposition,</li><li>menyusun thesis, arguments, dan reiteration,</li><li>mengenali fitur bahasa yang dipakai,</li><li>menilai contoh teks dan menulis argumenmu sendiri.</li></ul></div><div class="box" style="flex:.9;height:540px"><h2>Peta alur belajar</h2>'+st.map(function(s,i){return '<div style="margin:5px 0;padding:7px 14px;border-radius:10px;background:'+(i<5?'#dcebe5':i==5?'#ffe9a8':'#d6e6f2')+'"><b>'+(i+1)+'.</b> '+s+'</div>'}).join('')+'</div></div>'},
+s1:function(){return '<div class="box" style="margin-bottom:8px"><h2>Apa itu Analytical Exposition?</h2><p>Teks yang berisi <b>argumen penulis</b> tentang suatu isu untuk <b>meyakinkan pembaca</b> bahwa isu itu penting atau perlu ditanggapi.</p><div class="flow"><span>Isu atau topik</span><b>&gt;</b><span>Pendapat penulis</span><b>&gt;</b><span>Alasan dan bukti</span><b>&gt;</b><span>Pembaca yakin</span></div></div><div class="box">'+qz('s1',1)+'</div>'},
+s2:function(){return '<div class="fx"><div class="box" style="flex:.9;height:540px"><h2>Tujuan Analytical Exposition</h2><p class="t"><b>Tujuan komunikatif:</b> meyakinkan pembaca bahwa sesuatu memang demikian atau penting dibahas, dengan menganalisis isu dan memberi alasan.</p><p class="t">Bedakan dengan teks lain:</p><div class="blk" style="background:#0f5c4d">Analytical exposition: berargumen untuk meyakinkan.</div><div class="blk" style="background:#1d5f8a">Narrative atau recount: bercerita atau menghibur.</div><div class="blk" style="background:#7a5200">Descriptive: menggambarkan ciri sesuatu.</div></div><div class="box" style="flex:1.1;height:540px"><h2>Studi kasus</h2>'+qz('s2')+'</div></div>'},
+s3:function(){var r=S.ordRes,cs=['#0f5c4d','#1d5f8a','#7a5200'];
+var it=S.ord.map(function(x,p){return '<div class="fx" style="align-items:center;margin-bottom:6px"><div style="flex:1;border:2px solid #9dc0b5;border-radius:10px;padding:6px 12px;background:#fff;font-size:17px"><b>'+(p+1)+'.</b> '+OI[x]+'</div><button class="btn s g" data-a="up" data-p="'+p+'"'+(p==0?' disabled':'')+'>Naik</button><button class="btn s g" data-a="dn" data-p="'+p+'"'+(p==2?' disabled':'')+'>Turun</button></div>'}).join('');
+var f='';if(r){f=r.all?'<div class="fb ok">✔ Tepat! Urutannya Thesis, Arguments, Reiteration. Pembaca perlu tahu posisi penulis dulu, lalu alasan, lalu penegasan.</div>':'<div class="fb no">✘ Belum tepat.<br>'+r.bad.map(function(p){var x=S.ord[p];return 'Kalimat '+(p+1)+' adalah '+ON[x]+': '+OR[x]}).join('<br>')+' Perbaiki urutannya, lalu periksa lagi.</div>'}
+return '<div class="fx"><div class="box" style="flex:.85;height:540px"><h2>Generic Structure</h2><div class="blk" style="background:'+cs[0]+'"><b>Thesis</b>: pendapat penulis tentang isu, kadang disertai pratinjau argumen.</div><div class="blk" style="background:'+cs[1]+'"><b>Arguments</b>: poin dan alasan, dikembangkan dengan bukti atau contoh. Bisa lebih dari satu.</div><div class="blk" style="background:'+cs[2]+'"><b>Reiteration</b>: penegasan ulang posisi penulis.</div></div><div class="box" style="flex:1.15;height:540px"><h2>Susun urutan yang benar</h2><p class="t" style="font-size:17px">Urutkan tiga bagian teks berikut.</p>'+it+'<button class="btn" data-a="chk">Periksa Urutan</button>'+f+'</div></div>'},
+s4:function(){return '<div class="fx"><div class="box" style="flex:.8;height:540px"><h2>Language Features</h2><p class="t" style="font-size:17px"><b>Simple present</b>: fakta dan kebenaran umum.</p><p class="t" style="font-size:17px"><b>Modality</b>: must, should, can untuk menyatakan keharusan atau saran.</p><p class="t" style="font-size:17px"><b>Connectives</b>: firstly, moreover, however, therefore, in conclusion.</p><p class="t" style="font-size:17px"><b>Thinking verbs</b>: believe, think, argue untuk menandai opini.</p></div><div class="box" style="flex:1.2;height:540px;padding:8px 18px;overflow:hidden">'+qz('s4',1)+'</div></div>'},
+s5:function(){var P=['Our environment is under serious pressure today, from plastic waste in rivers to floods and extreme heat. I believe that we must love and protect our environment because our health and future depend on it.','Firstly, a clean environment keeps us healthy. When rivers are free from trash, water flows well and floods are less likely to happen. Moreover, more trees can cool our cities and clean the air we breathe.','Therefore, loving our environment is not optional. We should start from small actions, such as reducing plastic and planting trees, before the damage gets worse.'];
+var A=['Thesis: isu terkini dan posisi penulis. Fitur: thinking verb "believe", modality "must".','Arguments: poin (lingkungan bersih menjaga kesehatan) dan elaborasi. Fitur: connective "Firstly", "Moreover"; simple present.','Reiteration: penegasan posisi. Fitur: connective "Therefore", modality "should".'];
+return '<h2 style="margin-bottom:2px">Contoh teks: Why We Must Love Our Environment</h2><p class="t" style="font-size:17px">Ketuk setiap paragraf untuk membuka penjelasannya ('+Object.keys(S.seen).length+' dari 3 dibuka).</p>'+P.map(function(x,i){var on=S.seen[i];return '<button class="para'+(on?' on':'')+'" data-a="seen" data-i="'+i+'">'+x+(on?'<div class="ann">'+A[i]+'</div>':'')+'</button>'}).join('')+(Object.keys(S.seen).length==3?'<div class="fb ok">✔ Bagus! Saat menulis, hubungkan thesis-mu dengan kejadian terkini seperti banjir, sampah plastik, atau polusi udara.</div>':'')},
+l1:function(){return '<div class="box" style="height:540px"><h2>Studi kasus 1</h2>'+qz('l1')+'</div>'},
+l2:function(){return '<div class="box" style="height:540px"><h2>Studi kasus 2</h2>'+qz('l2')+'</div>'},
+l3:function(){return '<div class="box" style="height:540px"><h2>Studi kasus 3</h2>'+qz('l3')+'</div>'},
+rf:function(){var rec=SUBS.filter(function(k){return S.rate[k]=='n'||(S.weak[k]&&S.rate[k]!='y')});
+var rows=SUBS.map(function(k){return '<div class="fx" style="align-items:center;margin-bottom:6px"><div style="flex:1.2;font-size:17px">'+T[k]+'</div><button class="sw'+(S.rate[k]=='y'?' y':'')+'" data-a="rate" data-k="'+k+'" data-v="y">Sudah Paham</button><button class="sw'+(S.rate[k]=='n'?' n':'')+'" data-a="rate" data-k="'+k+'" data-v="n">Perlu Diulang</button></div>'}).join('');
+var rc=rec.length?rec.map(function(k){return '<button class="btn s g" style="margin:3px 6px 3px 0" data-a="go" data-to="'+k+'">Ulangi: '+T[k]+'</button>'}).join(''):'<p style="font-size:17px">Belum ada submateri yang perlu diulang.</p>';
+return '<div class="fx"><div class="box" style="flex:1.15;height:540px"><h2>Seberapa paham kamu?</h2>'+rows+'<p class="t" style="margin-top:8px;font-size:17px">Catatan singkat:</p><textarea id="note" placeholder="Tulis bagian yang masih sulit atau yang ingin kamu tulis berikutnya...">'+S.note+'</textarea></div><div class="box" style="flex:.85;height:540px"><h2>Rekomendasi untukmu</h2>'+rc+'<div style="margin-top:14px"><button class="btn" data-a="save"'+(Object.keys(S.rate).length<5?' disabled':'')+'>Simpan Refleksi</button></div>'+(S.saved?'<div class="fb ok" style="margin-top:8px">✔ Refleksi tersimpan. Ulangi submateri yang disarankan, lalu tulis argumenmu tentang kejadian sekarang.</div>':(Object.keys(S.rate).length<5?'<p style="font-size:16px;margin-top:8px">Nilai kelima submateri untuk menyimpan.</p>':''))+'</div></div>'}
+};
+function ptotal(){return ['tp','s1','s2','s3','s4','s5','l1','l2','l3','rf'].filter(function(k){return S.done[k]}).length}
+function gate(id){return (SUBS.indexOf(id)>-1||LAT.indexOf(id)>-1)&&!S.done[id]}
+function R(){var id=SL[S.i];if(id=='tp')S.done.tp=1;
+var cv=id=='cover';$('#hd').classList.toggle('hide',cv);$('#ft').classList.toggle('hide',cv);
+$('#ht').textContent=T[id];var p=ptotal()*10;$('#pp').textContent='Progres '+p+'%';$('#pb').style.width=p+'%';
+var ban=(S.ret&&S.ret!=id&&SUBS.indexOf(id)>-1)?'<div class="ban">Kamu meninjau ulang materi dari latihan. <button class="btn s" data-a="ret">Kembali ke soal tadi</button></div>':'';
+$('#mn').style.padding=cv?'0':'';$('#mn').innerHTML=ban+V[id]();
+$('#gd').textContent=G[id];$('#bp').disabled=S.i==0;$('#bn').disabled=S.i==SL.length-1||gate(id);$('#bn').classList.toggle('hide',S.i==SL.length-1)}
+function fin(k){var d=Q[k];if(d.qs.every(function(q,i){return S.ok[k+i]}))S.done[k]=1}
+function go(to){S.i=SL.indexOf(to);R()}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a,id=SL[S.i];
+if(a=='pick'){var k=t.dataset.k,qi=+t.dataset.q,o=+t.dataset.o,q=Q[k].qs[qi];S.ans[k+qi]=o;if(o==q.a){S.ok[k+qi]=1;fin(k)}else S.weak[Q[k].ref]=1}
+else if(a=='go'){var to=t.dataset.to;S.ret=LAT.indexOf(id)>-1?id:S.ret;S.i=SL.indexOf(to)}
+else if(a=='ret'){S.i=SL.indexOf(S.ret);S.ret=null}
+else if(a=='next'){S.i=Math.min(S.i+1,SL.length-1)}
+else if(a=='prev'){S.i=Math.max(S.i-1,0)}
+else if(a=='menu'){S.ret=null;S.i=1}
+else if(a=='card'){S.ret=null;var d=t.dataset.to;if(d=='m')d=SUBS.filter(function(k){return !S.done[k]})[0]||'s1';if(d=='l')d=LAT.filter(function(k){return !S.done[k]})[0]||'l1';S.i=SL.indexOf(d)}
+else if(a=='up'||a=='dn'){var p=+t.dataset.p,q=a=='up'?p-1:p+1,x=S.ord;if(!S.done.s3){var z=x[p];x[p]=x[q];x[q]=z;S.ordRes=null}}
+else if(a=='chk'){var bad=[];S.ord.forEach(function(x,p){if(x!=p)bad.push(p)});S.ordRes={all:!bad.length,bad:bad};if(!bad.length)S.done.s3=1;else S.weak.s3=1}
+else if(a=='seen'){S.seen[t.dataset.i]=1;if(Object.keys(S.seen).length==3)S.done.s5=1}
+else if(a=='rate'){S.rate[t.dataset.k]=t.dataset.v;S.saved=false;if(t.dataset.v=='y')delete S.weak[t.dataset.k]}
+else if(a=='save'){S.saved=true;S.done.rf=1}
+R()});
+document.addEventListener('input',function(e){if(e.target.id=='note')S.note=e.target.value});
+function fit(){var k=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);fit();R();
+</script>
+</body>
+</html>
